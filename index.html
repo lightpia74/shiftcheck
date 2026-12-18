@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShiftCheck · 교대·근무표 중복·휴식일 검사기</title>
+<meta name="description" content="교대 근무표를 붙여넣으면 같은 날 중복 배정, 교대 간 최소 휴식시간, 연속 근무일(주휴), 야간 연속 근무를 브라우저 안에서 바로 검사합니다. 서버 전송 없음.">
+<style>
+:root{--bg:#0f172a;--panel:#16213e;--panel2:#1d2b4d;--line:#2e3f66;--tx:#e8eefc;--mut:#9fb0d0;--acc:#5aa9ff;--ok:#39c98b;--warn:#f0b446;--bad:#ff6b6b;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:linear-gradient(180deg,#0d1428 0%,#0f172a 55%,#111a30 100%);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Arial,sans-serif;line-height:1.55;font-size:15px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#3b82f6,#22d3ee);display:grid;place-items:center;font-weight:800;color:#08122a;font-size:16px;flex:0 0 auto}
+h1{font-size:20px;margin:0;line-height:1.25}
+.sub{color:var(--mut);font-size:12.5px;margin-top:2px}
+.privacy{font-size:12px;color:var(--ok);background:rgba(57,201,139,.1);border:1px solid rgba(57,201,139,.35);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.demo-banner{display:none;background:rgba(240,180,70,.12);border:1px solid rgba(240,180,70,.45);color:#ffd88a;padding:9px 13px;border-radius:10px;font-size:13px;margin-bottom:14px}
+body.demo .demo-banner{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#08122a;font-size:12px;font-weight:800;flex:0 0 auto}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+select,textarea,input[type=number]{width:100%;max-width:100%;background:#0e1a33;color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;font-family:inherit}
+textarea{min-height:210px;resize:vertical;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+select:focus,textarea:focus,input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;font-family:inherit}
+button:hover{border-color:var(--acc)}
+button.primary{background:linear-gradient(135deg,#3b82f6,#22d3ee);border:none;color:#06112b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12px;color:var(--mut);margin-top:8px}
+.err{color:var(--bad)}
+.reshead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.badge{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.badge.ok{background:rgba(57,201,139,.15);color:var(--ok);border:1px solid rgba(57,201,139,.4)}
+.badge.bad{background:rgba(255,107,107,.15);color:var(--bad);border:1px solid rgba(255,107,107,.4)}
+.badge.none{background:rgba(159,176,208,.12);color:var(--mut);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:#0e1a33;border:1px solid var(--line);border-radius:11px;padding:9px 10px;min-width:0}
+.stat b{display:block;font-size:18px;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--mut)}
+.stat.b b{color:var(--bad)} .stat.w b{color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding-right:2px}
+.issue{border:1px solid var(--line);border-left:4px solid var(--warn);background:#0e1a33;border-radius:9px;padding:9px 11px;font-size:13px;overflow-wrap:anywhere}
+.issue.bad{border-left-color:var(--bad)}
+.issue .who{font-weight:700;font-size:13px;margin-bottom:2px}
+.issue .meta{color:var(--mut);font-size:12px;margin-bottom:2px}
+.issue .msg{font-size:13px}
+.empty{color:var(--mut);font-size:13px;padding:14px 4px}
+footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-height:1.7}
+.rulebox{background:#0e1a33;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--mut);margin-top:10px}
+.rulebox b{color:var(--tx)}
+@media(max-width:390px){.wrap{padding:14px 10px 40px}h1{font-size:18px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">SC</div>
+      <div>
+        <h1>ShiftCheck</h1>
+        <div class="sub">교대·근무표 중복·휴식일 로컬 검사기</div>
+      </div>
+    </div>
+    <div class="privacy">입력 내용은 서버로 전송되지 않습니다</div>
+  </header>
+  <div class="demo-banner" id="demoBanner">체험판 — 25행까지 검사합니다. 정식판은 인원·기간 제한 없이 검사합니다.</div>
+
+  <div class="grid">
+    <section class="card" aria-label="근무표 입력">
+      <h2><span class="step">1</span> 근무표 붙여넣기</h2>
+      <p class="hint" style="margin-top:0">한 줄에 <b>직원명, 날짜, 교대</b> 순서로 적으세요. 엑셀에서 셀 3칸을 복사해 그대로 붙여넣어도 됩니다(탭 구분).</p>
+      <label for="csv">근무표 (CSV · 탭 구분 모두 가능)</label>
+      <textarea id="csv" spellcheck="false" aria-label="근무표 CSV" placeholder="예)&#10;김민수,2026-01-05,주간&#10;김민수,2026-01-06,오후&#10;이영희,2026-01-05,야간"></textarea>
+
+      <div class="row">
+        <div>
+          <label for="rest">교대 사이 최소 휴식시간</label>
+          <select id="rest">
+            <option value="8">8시간</option>
+            <option value="11" selected>11시간 (권장)</option>
+            <option value="12">12시간</option>
+          </select>
+        </div>
+        <div>
+          <label for="maxcon">주 최대 연속 근무일</label>
+          <select id="maxcon">
+            <option value="5">5일</option>
+            <option value="6" selected>6일 (주휴 1일)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="maxnight">야간 연속 최대 (경고)</label>
+          <select id="maxnight">
+            <option value="2">2일</option>
+            <option value="3" selected>3일</option>
+            <option value="4">4일</option>
+            <option value="5">5일</option>
+          </select>
+        </div>
+        <div>
+          <label for="maxrows">교대 이름</label>
+          <div class="switch" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;color:var(--mut);background:#0e1a33">주간 / 오후 / 야간 / 휴무</div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button type="button" class="primary" id="runBtn">검사하기</button>
+        <button type="button" id="sampleBtn">예시 불러오기</button>
+        <button type="button" id="clearBtn">지우기</button>
+        <button type="button" id="exportBtn" disabled>결과 CSV 내보내기</button>
+      </div>
+      <div class="rulebox">
+        <b>기본 교대 시간</b> · 주간 06:00–14:00 · 오후 14:00–22:00 · 야간 22:00–06:00(익일)<br>
+        <b>검사 항목</b> · 같은 날짜 중복 배정 · 날짜/교대 형식 오류 · 교대 간 최소 휴식시간 미달 · 연속 근무일 초과(주휴) · 야간 연속 초과
+      </div>
+      <div class="hint" id="inputMsg" role="status"></div>
+    </section>
+
+    <section class="card" aria-label="검사 결과">
+      <h2><span class="step">2</span> 검사 결과</h2>
+      <div class="reshead">
+        <span class="badge none" id="verdict">아직 검사하지 않았어요</span>
+        <span class="hint" id="scope" style="margin:0"></span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="stEmp">0</b><span>직원</span></div>
+        <div class="stat"><b id="stRows">0</b><span>유효 행</span></div>
+        <div class="stat b"><b id="stErr">0</b><span>오류</span></div>
+        <div class="stat w"><b id="stWarn">0</b><span>주의</span></div>
+      </div>
+      <div class="list" id="issues" aria-live="polite">
+        <div class="empty">왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 누르면 문제가 있는 날짜와 사유가 여기에 나옵니다.</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    ShiftCheck · 입력한 근무표와 결과는 이 브라우저 안에서만 계산되며 외부로 전송되지 않습니다.<br>
+    근무표 원본은 내려받지 않고 화면에서만 검사합니다. 결과는 참고용이니 취업규칙·근로계약을 함께 확인하세요.
+  </footer>
+</div>
+
+<script>window.__SHIFTCHECK_DEMO__=true;</script>
+<script>
+(function(){
+  "use strict";
+  var DEMO = window.__SHIFTCHECK_DEMO__ === true || document.body.classList.contains("demo");
+  if (DEMO) document.body.classList.add("demo");
+  document.body.classList.toggle("demo", DEMO);
+  var DEMO_MAX = 25;
+
+  var SHIFT = {
+    "주간": {s:6, e:14, label:"주간"},
+    "오후": {s:14, e:22, label:"오후"},
+    "야간": {s:22, e:30, label:"야간"}
+  };
+  var OFF = "휴무";
+  var ALIAS = {
+    "주간":"주간","주":"주간","day":"주간","d":"주간","오전":"주간",
+    "오후":"오후","오":"오후","evening":"오후","e":"오후","중":"오후",
+    "야간":"야간","야":"야간","night":"야간","n":"야간","밤":"야간",
+    "휴무":"휴무","휴":"휴무","오프":"휴무","off":"휴무","o":"휴무","쉼":"휴무"
+  };
+
+  function normShift(v){
+    var k = String(v||"").trim().toLowerCase();
+    if (ALIAS[k]) return ALIAS[k];
+    // 대소문자 원형 유지(한글은 그대로)
+    var k2 = String(v||"").trim();
+    if (ALIAS[k2]) return ALIAS[k2];
+    return "";
+  }
+  function normDate(v){
+    var s = String(v||"").trim();
+    var m = /^(\d{4})[.\-\/]?(\d{1,2})[.\-\/]?(\d{1,2})$/.exec(s);
+    if (!m) return "";
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return "";
+    return y + "-" + (mo<10?"0":"") + mo + "-" + (d<10?"0":"") + d;
+  }
+  function dayIndex(dateStr){
+    var p = dateStr.split("-");
+    return Math.floor(Date.UTC(+p[0], +p[1]-1, +p[2]) / 86400000);
+  }
+
+  function parseCsv(text){
+    var lines = String(text||"").replace(/\r/g, "").split("\n");
+    var rows = [], errors = [], lineNo = 0;
+    for (var i=0;i<lines.length;i++){
+      var raw = lines[i];
+      if (!raw.trim()) continue;
+      lineNo = i + 1;
+      var parts = raw.indexOf("\t") >= 0 ? raw.split("\t") : raw.split(",");
+      parts = parts.map(function(x){ return String(x||"").trim().replace(/^"|"$/g, ""); });
+      if (parts.length < 3) { errors.push({line: lineNo, msg: "칸이 3개(직원, 날짜, 교대)가 아니에요: " + raw.trim().slice(0, 40)}); continue; }
+      var name = parts[0], date = normDate(parts[1]), shift = normShift(parts[2]);
+      if (/^(직원|이름|성명)/.test(name) && (isNaN(+parts[1]) || /날짜|일자/.test(parts[1]))) continue; // 머리글
+      if (!name) { errors.push({line: lineNo, msg: "직원 이름이 비어 있어요."}); continue; }
+      if (!date) { errors.push({line: lineNo, msg: name + " — 날짜 형식을 읽지 못했어요(" + parts[1] + "). YYYY-MM-DD로 적어 주세요."}); continue; }
+      if (!shift) { errors.push({line: lineNo, msg: name + " — 교대 이름을 읽지 못했어요(" + parts[2] + "). 주간/오후/야간/휴무 중 하나로 적어 주세요."}); continue; }
+      rows.push({name: name, date: date, shift: shift, line: lineNo});
+    }
+    return {rows: rows, errors: errors};
+  }
+
+  function restHours(prevShift, nextShift){
+    var a = SHIFT[prevShift], b = SHIFT[nextShift];
+    return 24 + b.s - a.e;
+  }
+  function fmtHours(h){ return (h === Math.round(h) ? h : h.toFixed(1)) + "시간"; }
+
+  function check(rows, opts){
+    opts = opts || {};
+    var minRest = +(opts.minRest || 11);
+    var maxCon = +(opts.maxCon || 6);
+    var maxNight = +(opts.maxNight || 3);
+    var issues = [];
+    var employees = {};
+    rows.forEach(function(r){
+      if (!employees[r.name]) employees[r.name] = [];
+      employees[r.name].push(r);
+    });
+    var names = Object.keys(employees);
+    names.forEach(function(name){
+      var list = employees[name].slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : a.line - b.line; });
+      // 날짜별 그룹
+      var byDate = {};
+      list.forEach(function(r){ (byDate[r.date] = byDate[r.date] || []).push(r); });
+      Object.keys(byDate).sort().forEach(function(d){
+        var g = byDate[d];
+        if (g.length > 1){
+          var works = g.filter(function(x){ return x.shift !== OFF; });
+          var hasOff = g.some(function(x){ return x.shift === OFF; });
+          if (works.length > 1){
+            issues.push({sev:"error", code:"E01", who:name, date:d,
+              msg:"같은 날짜 중복 배정: " + works.map(function(x){ return x.shift; }).join(" + ") + " (줄 " + works.map(function(x){return x.line;}).join(", ") + ")"});
+          } else if (hasOff && works.length === 1){
+            issues.push({sev:"error", code:"E02", who:name, date:d,
+              msg:"같은 날짜에 휴무와 근무(" + works[0].shift + ")가 함께 적혀 있어요 (줄 " + g.map(function(x){return x.line;}).join(", ") + ")"});
+          } else {
+            issues.push({sev:"warn", code:"W01", who:name, date:d, msg:"같은 날짜에 같은 교대가 두 번 적혀 있어요."});
+          }
+        }
+      });
+      // 날짜 오름차순 연속 비교
+      var days = Object.keys(byDate).sort();
+      for (var i=1;i<days.length;i++){
+        var prevD = days[i-1], curD = days[i];
+        var prevG = byDate[prevD].filter(function(x){ return x.shift !== OFF; });
+        var curG = byDate[curD].filter(function(x){ return x.shift !== OFF; });
+        if (!prevG.length || !curG.length) continue;
+        var diff = dayIndex(curD) - dayIndex(prevD);
+        if (diff !== 1) continue;
+        var p = prevG[0].shift, c = curG[0].shift;
+        var rest = restHours(p, c);
+        if (rest < minRest){
+          issues.push({sev:"error", code:"E03", who:name, date:curD,
+            msg:(prevD + " " + p + " → " + curD + " " + c) + ": 휴식 " + fmtHours(rest) + " (기준 " + fmtHours(minRest) + " 미달)"});
+        }
+      }
+      // 연속 근무일 수(휴무일 제외)
+      var workDays = days.filter(function(d){ return byDate[d].some(function(x){ return x.shift !== OFF; }); });
+      var streak = 1;
+      for (var j=1;j<workDays.length;j++){
+        if (dayIndex(workDays[j]) - dayIndex(workDays[j-1]) === 1) streak++;
+        else streak = 1;
+        if (streak === maxCon + 1){
+          issues.push({sev:"error", code:"E04", who:name, date:workDays[j],
+            msg:"연속 근무 " + streak + "일 (최대 " + maxCon + "일) — 주휴일(휴무)이 빠져 있어요."});
+        } else if (streak > maxCon + 1 && streak === maxCon + 2){
+          // 긴 연속은 첫 위반에서 한 번만 알리고, 이후 날짜마다도 한 번씩 안내
+          issues.push({sev:"error", code:"E04", who:name, date:workDays[j], msg:"연속 근무가 계속 이어지고 있어요(" + streak + "일째)."});
+        }
+      }
+      // 야간 연속
+      var nightStreak = 0, prevNightDay = null;
+      days.forEach(function(d){
+        var n = byDate[d].some(function(x){ return x.shift === "야간"; });
+        if (n){
+          var di = dayIndex(d);
+          if (prevNightDay !== null && di - prevNightDay === 1) nightStreak++;
+          else nightStreak = 1;
+          prevNightDay = di;
+          if (nightStreak === maxNight + 1){
+            issues.push({sev:"warn", code:"W02", who:name, date:d,
+              msg:"야간 근무 " + nightStreak + "일 연속 (권고 최대 " + maxNight + "일)."});
+          }
+        } else { nightStreak = 0; prevNightDay = null; }
+      });
+    });
+    // 형식 오류도 결과에 포함
+    (opts.parseErrors || []).forEach(function(e){ issues.push({sev:"error", code:"E00", who:"입력", date:"줄 " + e.line, msg:e.msg}); });
+    issues.sort(function(a,b){
+      if (a.sev !== b.sev) return a.sev === "error" ? -1 : 1;
+      if (a.who !== b.who) return a.who < b.who ? -1 : 1;
+      return String(a.date) < String(b.date) ? -1 : 1;
+    });
+    var errs = issues.filter(function(x){ return x.sev === "error"; }).length;
+    var warns = issues.filter(function(x){ return x.sev === "warn"; }).length;
+    return {issues: issues, errors: errs, warnings: warns, employees: names.length, rows: rows.length,
+            ok: errs === 0, names: names};
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function csvCell(v){
+    var s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  var SAMPLE = [
+    "직원,날짜,교대",
+    "김민수,2026-01-05,주간",
+    "김민수,2026-01-06,오후",
+    "김민수,2026-01-07,야간",
+    "김민수,2026-01-08,주간",
+    "이영희,2026-01-05,야간",
+    "이영희,2026-01-06,오후",
+    "이영희,2026-01-07,오후",
+    "이영희,2026-01-08,휴무",
+    "박정호,2026-01-05,주간",
+    "박정호,2026-01-06,주간",
+    "박정호,2026-01-07,주간",
+    "박정호,2026-01-08,주간",
+    "박정호,2026-01-09,주간",
+    "박정호,2026-01-10,주간",
+    "박정호,2026-01-11,주간",
+    "최수진,2026-01-05,야간",
+    "최수진,2026-01-05,오후",
+    "최수진,2026-01-06,야간",
+    "최수진,2026-01-07,야간",
+    "최수진,2026-01-08,야간"
+  ].join("\n");
+
+  var lastResult = null;
+
+  function readOpts(){
+    return {
+      minRest: +document.getElementById("rest").value,
+      maxCon: +document.getElementById("maxcon").value,
+      maxNight: +document.getElementById("maxnight").value
+    };
+  }
+
+  function render(result, opts, scopeMsg){
+    var issuesEl = document.getElementById("issues");
+    var verdict = document.getElementById("verdict");
+    document.getElementById("stEmp").textContent = result.employees;
+    document.getElementById("stRows").textContent = result.rows;
+    document.getElementById("stErr").textContent = result.errors;
+    document.getElementById("stWarn").textContent = result.warnings;
+    document.getElementById("scope").textContent = scopeMsg || "";
+    verdict.className = "badge " + (result.rows === 0 && !result.issues.length ? "none" : (result.ok ? "ok" : "bad"));
+    verdict.textContent = result.rows === 0 && !result.issues.length ? "검사할 내용이 없어요" :
+      (result.ok ? "통과 — 문제 없음" : "확인 필요 — 오류 " + result.errors + "건");
+
+    if (!result.issues.length){
+      issuesEl.innerHTML = result.rows === 0
+        ? '<div class="empty">왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.</div>'
+        : '<div class="empty">검사한 ' + result.rows + '행에서 중복·휴식 부족·연속 근무 초과를 찾지 못했어요. ✓</div>';
+    } else {
+      issuesEl.innerHTML = result.issues.map(function(it){
+        return '<div class="issue ' + (it.sev === "error" ? "bad" : "warn") + '">' +
+          '<div class="who">' + esc(it.who) + ' · ' + esc(it.date) + '</div>' +
+          '<div class="meta">' + (it.sev === "error" ? "오류 " : "주의 ") + esc(it.code) + ' · ' + (it.sev === "error" ? "반드시 수정" : "확인 권장") + '</div>' +
+          '<div class="msg">' + esc(it.msg) + '</div></div>';
+      }).join("");
+    }
+    document.getElementById("exportBtn").disabled = !(result.rows || result.issues.length);
+  }
+
+  function run(){
+    var text = document.getElementById("csv").value;
+    var parsed = parseCsv(text);
+    var opts = readOpts();
+    var msgEl = document.getElementById("inputMsg");
+    if (!text.trim()){
+      msgEl.textContent = "근무표를 먼저 붙여넣어 주세요.";
+      msgEl.className = "hint err";
+      return null;
+    }
+    msgEl.textContent = ""; msgEl.className = "hint";
+    var rows = parsed.rows;
+    var scopeMsg = rows.length + "행 · 직원 " + Object.keys(rows.reduce(function(a,r){ a[r.name]=1; return a; }, {})).length + "명";
+    if (DEMO && rows.length > DEMO_MAX){
+      rows = rows.slice(0, DEMO_MAX);
+      scopeMsg = "체험판: 앞 " + DEMO_MAX + "행만 검사 (" + parsed.rows.length + "행 입력됨)";
+    }
+    var result = check(rows, {minRest: opts.minRest, maxCon: opts.maxCon, maxNight: opts.maxNight, parseErrors: parsed.errors});
+    if (DEMO){
+      var demoNames = [];
+      rows.forEach(function(r){ if (demoNames.indexOf(r.name) < 0) demoNames.push(r.name); });
+      demoNames = demoNames.slice(0, 2);
+      result.issues = result.issues.filter(function(it){
+        return it.who === "입력" || demoNames.indexOf(it.who) >= 0;
+      });
+      result.errors = result.issues.filter(function(x){ return x.sev === "error"; }).length;
+      result.warnings = result.issues.filter(function(x){ return x.sev === "warn"; }).length;
+      result.ok = result.errors === 0;
+      if (result.employees > 2) { result.employees = 2; scopeMsg += " · 체험판은 직원 2명 결과 표시"; }
+    }
+    lastResult = {result: result, rows: rows, opts: opts};
+    render(result, opts, scopeMsg);
+    return lastResult;
+  }
+
+  function exportCsv(){
+    if (!lastResult) return;
+    var lines = ["구분,직원,날짜,규칙,내용"];
+    lastResult.result.issues.forEach(function(it){
+      lines.push([it.sev === "error" ? "오류" : "주의", it.who, it.date, it.code, it.msg].map(csvCell).join(","));
+    });
+    if (lines.length === 1) lines.push(["통과","","","","문제 없음"].map(csvCell).join(","));
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "shiftcheck_result.csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  document.getElementById("runBtn").addEventListener("click", run);
+  document.getElementById("sampleBtn").addEventListener("click", function(){
+    document.getElementById("csv").value = SAMPLE;
+    run();
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    document.getElementById("csv").value = "";
+    document.getElementById("inputMsg").textContent = "";
+    document.getElementById("issues").innerHTML = '<div class="empty">왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.</div>';
+    document.getElementById("verdict").className = "badge none";
+    document.getElementById("verdict").textContent = "아직 검사하지 않았어요";
+    ["stEmp","stRows","stErr","stWarn"].forEach(function(id){ document.getElementById(id).textContent = "0"; });
+    document.getElementById("scope").textContent = "";
+    document.getElementById("exportBtn").disabled = true;
+    lastResult = null;
+  });
+  document.getElementById("exportBtn").addEventListener("click", exportCsv);
+
+  // 테스트·외부 확인용(읽기 전용 API)
+  window.ShiftCheck = {
+    parseCsv: parseCsv, check: check, run: run, normDate: normDate, normShift: normShift,
+    restHours: restHours, SAMPLE: SAMPLE, isDemo: function(){ return DEMO; },
+    last: function(){ return lastResult; }
+  };
+})();
+</script>
+</body>
+</html>

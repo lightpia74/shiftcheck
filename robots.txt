@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lightpia74.github.io/shiftcheck/sitemap.xml
