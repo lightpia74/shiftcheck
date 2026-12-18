@@ -17,6 +17,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 h1{font-size:20px;margin:0;line-height:1.25}
 .sub{color:var(--mut);font-size:12.5px;margin-top:2px}
 .privacy{font-size:12px;color:var(--ok);background:rgba(57,201,139,.1);border:1px solid rgba(57,201,139,.35);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.langbtn{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;font-family:inherit;min-height:34px}
+.langbtn:hover{border-color:var(--acc)}
 .demo-banner{display:none;background:rgba(240,180,70,.12);border:1px solid rgba(240,180,70,.45);color:#ffd88a;padding:9px 13px;border-radius:10px;font-size:13px;margin-bottom:14px}
 body.demo .demo-banner{display:block}
 .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
@@ -68,63 +70,63 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
       <div class="logo" aria-hidden="true">SC</div>
       <div>
         <h1>ShiftCheck</h1>
-        <div class="sub">교대·근무표 중복·휴식일 로컬 검사기</div>
+        <div class="sub" data-i18n="sub">교대·근무표 중복·휴식일 로컬 검사기</div>
       </div>
     </div>
-    <div class="privacy">입력 내용은 서버로 전송되지 않습니다</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="privacy" data-i18n="privacy">입력 내용은 서버로 전송되지 않습니다</div><button type="button" id="langBtn" class="langbtn" aria-label="Language / 언어">EN</button></div>
   </header>
   <!--DEMO-ONLY-->
-  <div class="demo-banner" id="demoBanner">체험판 — 25행까지 검사합니다. 정식판은 인원·기간 제한 없이 검사합니다. <a href="#notify" style="color:#ffd88a;font-weight:800;white-space:nowrap">정식판 알림 신청 ↓</a></div>
+  <div class="demo-banner" id="demoBanner"><span data-i18n="demoBannerText">체험판 — 25행까지 검사합니다. 정식판은 인원·기간 제한 없이 검사합니다.</span> <a href="#notify" data-i18n="demoBannerLink" style="color:#ffd88a;font-weight:800;white-space:nowrap">정식판 알림 신청 ↓</a></div>
   <!--/DEMO-ONLY-->
-  <p style="margin:-6px 0 14px;color:var(--mut);font-size:13.5px;line-height:1.65;max-width:880px">근무표를 붙여넣고 버튼 한 번 — <b style="color:var(--tx)">같은 날 중복 배정 · 교대 간 최소 휴식 미달 · 연속 근무일(주휴) 초과 · 야간 연속</b>을 자동으로 찾아 알려 드립니다. 처음이면 <b style="color:var(--tx)">예시 불러오기</b>로 바로 결과를 확인해 보세요. 서버 전송 없이 이 브라우저에서만 계산합니다.</p>
+  <p style="margin:-6px 0 14px;color:var(--mut);font-size:13.5px;line-height:1.65;max-width:880px" data-i18n="intro">근무표를 붙여넣고 버튼 한 번 — <b style="color:var(--tx)">같은 날 중복 배정 · 교대 간 최소 휴식 미달 · 연속 근무일(주휴) 초과 · 야간 연속</b>을 자동으로 찾아 알려 드립니다. 처음이면 <b style="color:var(--tx)">예시 불러오기</b>로 바로 결과를 확인해 보세요. 서버 전송 없이 이 브라우저에서만 계산합니다.</p>
 
   <div class="grid">
     <section class="card" aria-label="근무표 입력">
-      <h2><span class="step">1</span> 근무표 붙여넣기</h2>
-      <p class="hint" style="margin-top:0">한 줄에 <b>직원명, 날짜, 교대</b> 순서로 적으세요. 엑셀에서 셀 3칸을 복사해 그대로 붙여넣어도 됩니다(탭 구분).</p>
-      <label for="csv">근무표 (CSV · 탭 구분 모두 가능)</label>
-      <textarea id="csv" spellcheck="false" aria-label="근무표 CSV" placeholder="예)&#10;김민수,2026-01-05,주간&#10;김민수,2026-01-06,오후&#10;이영희,2026-01-05,야간"></textarea>
+      <h2><span class="step">1</span> <span data-i18n="h2input">근무표 붙여넣기</span></h2>
+      <p class="hint" style="margin-top:0" data-i18n="inputHint">한 줄에 <b>직원명, 날짜, 교대</b> 순서로 적으세요. 엑셀에서 셀 3칸을 복사해 그대로 붙여넣어도 됩니다(탭 구분).</p>
+      <label for="csv" data-i18n="lblCsv">근무표 (CSV · 탭 구분 모두 가능)</label>
+      <textarea id="csv" spellcheck="false" aria-label="근무표 CSV" data-i18n-ph="phCsv" placeholder="예)&#10;김민수,2026-01-05,주간&#10;김민수,2026-01-06,오후&#10;이영희,2026-01-05,야간"></textarea>
 
       <div class="row">
         <div>
-          <label for="rest">교대 사이 최소 휴식시간</label>
+          <label for="rest" data-i18n="lblRest">교대 사이 최소 휴식시간</label>
           <select id="rest">
-            <option value="8">8시간</option>
-            <option value="11" selected>11시간 (권장)</option>
-            <option value="12">12시간</option>
+            <option value="8" data-i18n="opt8h">8시간</option>
+            <option value="11" selected data-i18n="opt11h">11시간 (권장)</option>
+            <option value="12" data-i18n="opt12h">12시간</option>
           </select>
         </div>
         <div>
-          <label for="maxcon">주 최대 연속 근무일</label>
+          <label for="maxcon" data-i18n="lblMaxcon">주 최대 연속 근무일</label>
           <select id="maxcon">
-            <option value="5">5일</option>
-            <option value="6" selected>6일 (주휴 1일)</option>
+            <option value="5" data-i18n="opt5d">5일</option>
+            <option value="6" selected data-i18n="opt6d">6일 (주휴 1일)</option>
           </select>
         </div>
       </div>
       <div class="row">
         <div>
-          <label for="maxnight">야간 연속 최대 (경고)</label>
+          <label for="maxnight" data-i18n="lblMaxnight">야간 연속 최대 (경고)</label>
           <select id="maxnight">
-            <option value="2">2일</option>
-            <option value="3" selected>3일</option>
-            <option value="4">4일</option>
-            <option value="5">5일</option>
+            <option value="2" data-i18n="opt2d">2일</option>
+            <option value="3" selected data-i18n="opt3d">3일</option>
+            <option value="4" data-i18n="opt4d">4일</option>
+            <option value="5" data-i18n="opt5d2">5일</option>
           </select>
         </div>
         <div>
-          <label for="maxrows">지원 교대 이름 (고정)</label>
-          <div class="switch" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;color:var(--mut);background:#0e1a33">주간 / 오후 / 야간 / 휴무</div>
+          <label for="maxrows" data-i18n="lblShiftNames">지원 교대 이름 (고정)</label>
+          <div class="switch" data-i18n="shiftNames" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;color:var(--mut);background:#0e1a33">주간 / 오후 / 야간 / 휴무</div>
         </div>
       </div>
 
       <div class="btns">
-        <button type="button" class="primary" id="runBtn">검사하기</button>
-        <button type="button" id="sampleBtn">예시 불러오기</button>
-        <button type="button" id="clearBtn">지우기</button>
-        <button type="button" id="exportBtn" disabled>결과 CSV 내보내기</button>
+        <button type="button" class="primary" id="runBtn" data-i18n="btnRun">검사하기</button>
+        <button type="button" id="sampleBtn" data-i18n="btnSample">예시 불러오기</button>
+        <button type="button" id="clearBtn" data-i18n="btnClear">지우기</button>
+        <button type="button" id="exportBtn" disabled data-i18n="btnExport">결과 CSV 내보내기</button>
       </div>
-      <div class="rulebox">
+      <div class="rulebox" data-i18n="rulebox">
         <b>기본 교대 시간</b> · 주간 06:00–14:00 · 오후 14:00–22:00 · 야간 22:00–06:00(익일)<br>
         <b>검사 항목</b> · 같은 날짜 중복 배정 · 날짜/교대 형식 오류 · 교대 간 최소 휴식시간 미달 · 연속 근무일 초과(주휴) · 야간 연속 초과
       </div>
@@ -132,26 +134,26 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
     </section>
 
     <section class="card" aria-label="검사 결과">
-      <h2><span class="step">2</span> 검사 결과</h2>
+      <h2><span class="step">2</span> <span data-i18n="h2result">검사 결과</span></h2>
       <div class="reshead">
         <span class="badge none" id="verdict">아직 검사하지 않았어요</span>
         <span class="hint" id="scope" style="margin:0"></span>
       </div>
       <div class="stats">
-        <div class="stat"><b id="stEmp">0</b><span>직원</span></div>
-        <div class="stat"><b id="stRows">0</b><span>유효 행</span></div>
-        <div class="stat b"><b id="stErr">0</b><span>오류</span></div>
-        <div class="stat w"><b id="stWarn">0</b><span>주의</span></div>
+        <div class="stat"><b id="stEmp">0</b><span data-i18n="statEmp">직원</span></div>
+        <div class="stat"><b id="stRows">0</b><span data-i18n="statRows">유효 행</span></div>
+        <div class="stat b"><b id="stErr">0</b><span data-i18n="statErr">오류</span></div>
+        <div class="stat w"><b id="stWarn">0</b><span data-i18n="statWarn">주의</span></div>
       </div>
       <div class="list" id="issues" aria-live="polite">
-        <div class="empty">왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 누르면 문제가 있는 날짜와 사유가 여기에 나옵니다.</div>
+        <div class="empty" data-i18n="emptyInit">왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 누르면 문제가 있는 날짜와 사유가 여기에 나옵니다.</div>
       </div>
     </section>
   </div>
 
   <footer>
-    ShiftCheck · 입력한 근무표와 결과는 이 브라우저 안에서만 계산되며 외부로 전송되지 않습니다.<br>
-    근무표 원본은 내려받지 않고 화면에서만 검사합니다. 결과는 참고용이니 취업규칙·근로계약을 함께 확인하세요.
+    <span data-i18n="foot1">ShiftCheck · 입력한 근무표와 결과는 이 브라우저 안에서만 계산되며 외부로 전송되지 않습니다.</span><br>
+    <span data-i18n="foot2">근무표 원본은 내려받지 않고 화면에서만 검사합니다. 결과는 참고용이니 취업규칙·근로계약을 함께 확인하세요.</span>
   </footer>
 </div>
 
@@ -163,6 +165,45 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
   if (DEMO) document.body.classList.add("demo");
   document.body.classList.toggle("demo", DEMO);
   var DEMO_MAX = 25;
+
+  /* ── KR/EN language toggle (2026-12-19) ───────────────────────── */
+  var LANG = "ko";
+  var EN = {"sub": "Local shift checker — duplicates & rest days", "privacy": "Nothing you enter leaves this browser", "demoBannerText": "Free demo — checks up to 25 rows. The full version has no employee or period limit.", "demoBannerLink": "Get the full-version alert ↓", "intro": "Paste your roster and press one button — it finds <b style=\"color:var(--tx)\">duplicate assignments on the same day · rest below the minimum between shifts · too many consecutive work days (weekly rest) · consecutive night shifts</b> automatically. First time? Press <b style=\"color:var(--tx)\">Load sample</b> to see a result right away. Everything is computed in this browser only — no data is sent to a server.", "h2input": "Paste your schedule", "inputHint": "One row per line: <b>employee, date, shift</b>. You can also paste three columns copied from a spreadsheet (tab-separated).", "lblCsv": "Schedule (CSV or tab-separated)", "phCsv": "e.g.\nMinsu Kim,2026-01-05,day\nMinsu Kim,2026-01-06,evening\nYounghee Lee,2026-01-05,night", "lblRest": "Minimum rest between shifts", "opt8h": "8 hours", "opt11h": "11 hours (recommended)", "opt12h": "12 hours", "lblMaxcon": "Max consecutive work days per week", "opt5d": "5 days", "opt6d": "6 days (1 rest day)", "lblMaxnight": "Max consecutive night shifts (warning)", "opt2d": "2 days", "opt3d": "3 days", "opt4d": "4 days", "opt5d2": "5 days", "lblShiftNames": "Supported shift names (fixed)", "shiftNames": "day / evening / night / off (Korean 주간/오후/야간/휴무 also accepted)", "btnRun": "Check schedule", "btnSample": "Load sample", "btnClear": "Clear", "btnExport": "Export result CSV", "rulebox": "<b>Default shift hours</b> · day 06:00–14:00 · evening 14:00–22:00 · night 22:00–06:00 (next day)<br><b>Checks</b> · duplicate assignment on the same date · date/shift format errors · rest below the minimum between shifts · too many consecutive work days (weekly rest) · too many consecutive night shifts", "h2result": "Result", "statEmp": "Employees", "statRows": "Valid rows", "statErr": "Errors", "statWarn": "Warnings", "emptyInit": "Paste a schedule on the left and press <b>Check schedule</b> — problem dates and reasons will appear here.", "foot1": "ShiftCheck · Your schedule and results are calculated only in this browser and are never sent anywhere.", "foot2": "The original schedule is not downloaded; it is only checked on screen. Results are for reference — check your employment rules and contract as well.", "wlTitle": "Get the full-version launch alert", "wlText": "<b style=\"color:#e8eefc\">Free demo</b> is limited to 25 rows and 2 employees. <b style=\"color:#e8eefc\">Full version (US$19 · one-time)</b> has no employee or period limit, shows the full results and exports the result CSV. It will open after the sales channel is live. Leave your email and we will notify you on launch day. Only the email is sent — your schedule is never sent.", "wlLabel": "Email for the alert", "wlPh": "Your email", "wlBtn": "Notify me"};
+  function L(ko, en){ return LANG === "en" ? en : ko; }
+  function sname(x){ return LANG === "en" ? ({ "주간": "Day", "오후": "Evening", "야간": "Night", "휴무": "Off" }[x] || x) : x; }
+  var origKo = {}, origKoPh = {};
+  function applyLang(){
+    var els = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < els.length; i++){
+      var el = els[i], k = el.getAttribute("data-i18n");
+      if (!(k in origKo)) origKo[k] = el.innerHTML;
+      el.innerHTML = (LANG === "en" && EN[k] != null) ? EN[k] : origKo[k];
+    }
+    var phs = document.querySelectorAll("[data-i18n-ph]");
+    for (var j = 0; j < phs.length; j++){
+      var pe = phs[j], pk = pe.getAttribute("data-i18n-ph");
+      if (!(pk in origKoPh)) origKoPh[pk] = pe.getAttribute("placeholder") || "";
+      pe.setAttribute("placeholder", (LANG === "en" && EN[pk] != null) ? EN[pk] : origKoPh[pk]);
+    }
+    var lb = document.getElementById("langBtn"); if (lb) lb.textContent = LANG === "en" ? "한국어" : "EN";
+    document.documentElement.lang = LANG === "en" ? "en" : "ko";
+  }
+  function setLang(l){
+    LANG = (l === "en") ? "en" : "ko";
+    applyLang();
+    try { localStorage.setItem("shiftcheck_lang", LANG); } catch (e) {}
+    var ta = document.getElementById("csv");
+    if (lastResult) { run(); return; }
+    var hasText = !!(ta && ta.value.trim());
+    var v = document.getElementById("verdict");
+    var iss = document.getElementById("issues");
+    if (!hasText){
+      if (v){ v.className = "badge none"; v.textContent = L("아직 검사하지 않았어요", "Not checked yet"); }
+      if (iss){ iss.innerHTML = '<div class="empty">' + L("왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.", "Paste a schedule on the left and press <b>Check schedule</b>.") + '</div>'; }
+    } else if (ta && hasText && iss && !iss.querySelector(".issue")) {
+      iss.innerHTML = '<div class="empty">' + L("왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.", "Paste a schedule on the left and press <b>Check schedule</b>.") + '</div>';
+    }
+  }
   var DEMO_PREFIX = "체험판: ";
 
   var SHIFT = {
@@ -210,12 +251,12 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
       lineNo = i + 1;
       var parts = raw.indexOf("\t") >= 0 ? raw.split("\t") : raw.split(",");
       parts = parts.map(function(x){ return String(x||"").trim().replace(/^"|"$/g, ""); });
-      if (parts.length < 3) { errors.push({line: lineNo, msg: "칸이 3개(직원, 날짜, 교대)가 아니에요: " + raw.trim().slice(0, 40)}); continue; }
+      if (parts.length < 3) { errors.push({line: lineNo, msg: L("칸이 3개(직원, 날짜, 교대)가 아니에요: ", "Expected 3 columns (employee, date, shift): ") + raw.trim().slice(0, 40)}); continue; }
       var name = parts[0], date = normDate(parts[1]), shift = normShift(parts[2]);
       if (/^(직원|이름|성명)/.test(name) && (isNaN(+parts[1]) || /날짜|일자/.test(parts[1]))) continue; // 머리글
-      if (!name) { errors.push({line: lineNo, msg: "직원 이름이 비어 있어요."}); continue; }
-      if (!date) { errors.push({line: lineNo, msg: name + " — 날짜 형식을 읽지 못했어요(" + parts[1] + "). YYYY-MM-DD로 적어 주세요."}); continue; }
-      if (!shift) { errors.push({line: lineNo, msg: name + " — 교대 이름을 읽지 못했어요(" + parts[2] + "). 주간/오후/야간/휴무 중 하나로 적어 주세요."}); continue; }
+      if (!name) { errors.push({line: lineNo, msg: L("직원 이름이 비어 있어요.", "Employee name is empty.")}); continue; }
+      if (!date) { errors.push({line: lineNo, msg: name + L(" — 날짜 형식을 읽지 못했어요(", " — could not read the date (") + parts[1] + L("). YYYY-MM-DD로 적어 주세요.", "). Use YYYY-MM-DD.")}); continue; }
+      if (!shift) { errors.push({line: lineNo, msg: name + L(" — 교대 이름을 읽지 못했어요(", " — could not read the shift (") + parts[2] + L("). 주간/오후/야간/휴무 중 하나로 적어 주세요.", "). Use day, evening, night or off.")}); continue; }
       rows.push({name: name, date: date, shift: shift, line: lineNo});
     }
     return {rows: rows, errors: errors};
@@ -225,7 +266,7 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
     var a = SHIFT[prevShift], b = SHIFT[nextShift];
     return 24 + b.s - a.e;
   }
-  function fmtHours(h){ return (h === Math.round(h) ? h : h.toFixed(1)) + "시간"; }
+  function fmtHours(h){ return (h === Math.round(h) ? h : h.toFixed(1)) + L("시간", "h"); }
 
   function check(rows, opts){
     opts = opts || {};
@@ -251,12 +292,12 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
           var hasOff = g.some(function(x){ return x.shift === OFF; });
           if (works.length > 1){
             issues.push({sev:"error", code:"E01", who:name, date:d,
-              msg:"같은 날짜 중복 배정: " + works.map(function(x){ return x.shift; }).join(" + ") + " (줄 " + works.map(function(x){return x.line;}).join(", ") + ")"});
+              msg: L("같은 날짜 중복 배정: ", "Duplicate assignment on the same date: ") + works.map(function(x){ return sname(x.shift); }).join(" + ") + L(" (줄 ", " (line ") + works.map(function(x){return x.line;}).join(", ") + ")"});
           } else if (hasOff && works.length === 1){
             issues.push({sev:"error", code:"E02", who:name, date:d,
-              msg:"같은 날짜에 휴무와 근무(" + works[0].shift + ")가 함께 적혀 있어요 (줄 " + g.map(function(x){return x.line;}).join(", ") + ")"});
+              msg: L("같은 날짜에 휴무와 근무(", "Off and a shift (") + sname(works[0].shift) + L(")가 함께 적혀 있어요 (줄 ", ") are both listed on the same date (line ") + g.map(function(x){return x.line;}).join(", ") + ")"});
           } else {
-            issues.push({sev:"warn", code:"W01", who:name, date:d, msg:"같은 날짜에 같은 교대가 두 번 적혀 있어요."});
+            issues.push({sev:"warn", code:"W01", who:name, date:d, msg:L("같은 날짜에 같은 교대가 두 번 적혀 있어요.", "The same shift is listed twice on the same date.")});
           }
         }
       });
@@ -273,7 +314,7 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
         var rest = restHours(p, c);
         if (rest < minRest){
           issues.push({sev:"error", code:"E03", who:name, date:curD,
-            msg:(prevD + " " + p + " → " + curD + " " + c) + ": 휴식 " + fmtHours(rest) + " (기준 " + fmtHours(minRest) + " 미달)"});
+            msg:(prevD + " " + sname(p) + " → " + curD + " " + sname(c)) + L(": 휴식 ", ": rest ") + fmtHours(rest) + L(" (기준 ", " (below the ") + fmtHours(minRest) + L(" 미달)", " minimum)")});
         }
       }
       // 연속 근무일 수(휴무일 제외)
@@ -284,10 +325,10 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
         else streak = 1;
         if (streak === maxCon + 1){
           issues.push({sev:"error", code:"E04", who:name, date:workDays[j],
-            msg:"연속 근무 " + streak + "일 (최대 " + maxCon + "일) — 주휴일(휴무)이 빠져 있어요."});
+            msg: L("연속 근무 ", "Consecutive work ") + streak + L("일 (최대 ", " days (max ") + maxCon + L("일) — 주휴일(휴무)이 빠져 있어요.", " days) — the weekly rest day (off) is missing.")});
         } else if (streak > maxCon + 1 && streak === maxCon + 2){
           // 긴 연속은 첫 위반에서 한 번만 알리고, 이후 날짜마다도 한 번씩 안내
-          issues.push({sev:"error", code:"E04", who:name, date:workDays[j], msg:"연속 근무가 계속 이어지고 있어요(" + streak + "일째)."});
+          issues.push({sev:"error", code:"E04", who:name, date:workDays[j], msg: L("연속 근무가 계속 이어지고 있어요(", "Consecutive work streak continues (day ") + streak + L("일째).", ").")});
         }
       }
       // 야간 연속
@@ -301,13 +342,13 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
           prevNightDay = di;
           if (nightStreak === maxNight + 1){
             issues.push({sev:"warn", code:"W02", who:name, date:d,
-              msg:"야간 근무 " + nightStreak + "일 연속 (권고 최대 " + maxNight + "일)."});
+              msg: L("야간 근무 ", "Night shifts ") + nightStreak + L("일 연속 (권고 최대 ", " in a row (recommended max ") + maxNight + L("일).", ").")});
           }
         } else { nightStreak = 0; prevNightDay = null; }
       });
     });
     // 형식 오류도 결과에 포함
-    (opts.parseErrors || []).forEach(function(e){ issues.push({sev:"error", code:"E00", who:"입력", date:"줄 " + e.line, msg:e.msg}); });
+    (opts.parseErrors || []).forEach(function(e){ issues.push({sev:"error", code:"E00", who:"입력", date:L("줄 ", "line ") + e.line, msg:e.msg}); });
     issues.sort(function(a,b){
       if (a.sev !== b.sev) return a.sev === "error" ? -1 : 1;
       if (a.who !== b.who) return a.who < b.who ? -1 : 1;
@@ -374,18 +415,18 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
     document.getElementById("stWarn").textContent = result.warnings;
     document.getElementById("scope").textContent = scopeMsg || "";
     verdict.className = "badge " + (result.rows === 0 && !result.issues.length ? "none" : (result.ok ? "ok" : "bad"));
-    verdict.textContent = result.rows === 0 && !result.issues.length ? "검사할 내용이 없어요" :
-      (result.ok ? "통과 — 문제 없음" : "확인 필요 — 오류 " + result.errors + "건");
+    verdict.textContent = result.rows === 0 && !result.issues.length ? L("검사할 내용이 없어요", "Nothing to check") :
+      (result.ok ? L("통과 — 문제 없음", "Passed — no issues") : L("확인 필요 — 오류 ", "Needs review — ") + result.errors + L("건", " error(s)"));
 
     if (!result.issues.length){
       issuesEl.innerHTML = result.rows === 0
-        ? '<div class="empty">왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.</div>'
-        : '<div class="empty">검사한 ' + result.rows + '행에서 중복·휴식 부족·연속 근무 초과를 찾지 못했어요. ✓</div>';
+        ? '<div class="empty">' + L("왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.", "Paste a schedule on the left and press <b>Check schedule</b>.") + '</div>'
+        : '<div class="empty">' + L('검사한 ' + result.rows + '행에서 중복·휴식 부족·연속 근무 초과를 찾지 못했어요. ✓', 'Checked ' + result.rows + ' rows — no duplicates, rest shortfalls or excess consecutive work found. ✓') + '</div>';
     } else {
       issuesEl.innerHTML = result.issues.map(function(it){
         return '<div class="issue ' + (it.sev === "error" ? "bad" : "warn") + '">' +
-          '<div class="who">' + esc(it.who) + ' · ' + esc(it.date) + '</div>' +
-          '<div class="meta">' + (it.sev === "error" ? "오류 " : "주의 ") + esc(it.code) + ' · ' + (it.sev === "error" ? "반드시 수정" : "확인 권장") + '</div>' +
+          '<div class="who">' + esc(it.who === "입력" ? L("입력", "Input") : it.who) + ' · ' + esc(it.date) + '</div>' +
+          '<div class="meta">' + (it.sev === "error" ? L("오류 ", "Error ") : L("주의 ", "Warning ")) + esc(it.code) + ' · ' + (it.sev === "error" ? L("반드시 수정", "Must fix") : L("확인 권장", "Review recommended")) + '</div>' +
           '<div class="msg">' + esc(it.msg) + '</div></div>';
       }).join("");
     }
@@ -398,16 +439,16 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
     var opts = readOpts();
     var msgEl = document.getElementById("inputMsg");
     if (!text.trim()){
-      msgEl.textContent = "근무표를 먼저 붙여넣어 주세요.";
+      msgEl.textContent = L("근무표를 먼저 붙여넣어 주세요.", "Paste a schedule first.");
       msgEl.className = "hint err";
       return null;
     }
     msgEl.textContent = ""; msgEl.className = "hint";
     var rows = parsed.rows;
-    var scopeMsg = rows.length + "행 · 직원 " + Object.keys(rows.reduce(function(a,r){ a[r.name]=1; return a; }, {})).length + "명";
+    var scopeMsg = rows.length + L("행 · 직원 ", " rows · ") + Object.keys(rows.reduce(function(a,r){ a[r.name]=1; return a; }, {})).length + L("명", " employees");
     if (DEMO && rows.length > DEMO_MAX){
       rows = rows.slice(0, DEMO_MAX);
-      scopeMsg = DEMO_PREFIX + "앞 " + DEMO_MAX + "행만 검사 (" + parsed.rows.length + "행 입력됨)";
+      scopeMsg = L(DEMO_PREFIX, "Demo: ") + L("앞 ", "first ") + DEMO_MAX + L("행만 검사 (", " rows checked (") + parsed.rows.length + L("행 입력됨)", " rows entered)");
     }
     var result = check(rows, {minRest: opts.minRest, maxCon: opts.maxCon, maxNight: opts.maxNight, parseErrors: parsed.errors});
     if (DEMO){
@@ -420,7 +461,7 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
       result.errors = result.issues.filter(function(x){ return x.sev === "error"; }).length;
       result.warnings = result.issues.filter(function(x){ return x.sev === "warn"; }).length;
       result.ok = result.errors === 0;
-      if (result.employees > 2) { result.employees = 2; scopeMsg += " · " + DEMO_PREFIX + "직원 2명 결과 표시"; }
+      if (result.employees > 2) { result.employees = 2; scopeMsg += " · " + L(DEMO_PREFIX, "Demo: ") + L("직원 2명 결과 표시", "showing results for 2 employees"); }
     }
     lastResult = {result: result, rows: rows, opts: opts};
     render(result, opts, scopeMsg);
@@ -429,11 +470,11 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
 
   function exportCsv(){
     if (!lastResult) return;
-    var lines = ["구분,직원,날짜,규칙,내용"];
+    var lines = [L("구분,직원,날짜,규칙,내용", "Type,Employee,Date,Rule,Message")];
     lastResult.result.issues.forEach(function(it){
-      lines.push([it.sev === "error" ? "오류" : "주의", it.who, it.date, it.code, it.msg].map(csvCell).join(","));
+      lines.push([it.sev === "error" ? L("오류", "Error") : L("주의", "Warning"), it.who === "입력" ? L("입력", "Input") : it.who, it.date, it.code, it.msg].map(csvCell).join(","));
     });
-    if (lines.length === 1) lines.push(["통과","","","","문제 없음"].map(csvCell).join(","));
+    if (lines.length === 1) lines.push([L("통과", "Pass"),"","","",L("문제 없음", "No issues")].map(csvCell).join(","));
     var blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -451,9 +492,9 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
   document.getElementById("clearBtn").addEventListener("click", function(){
     document.getElementById("csv").value = "";
     document.getElementById("inputMsg").textContent = "";
-    document.getElementById("issues").innerHTML = '<div class="empty">왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.</div>';
+    document.getElementById("issues").innerHTML = '<div class="empty">' + L("왼쪽에 근무표를 붙여넣고 <b>검사하기</b>를 눌러 주세요.", "Paste a schedule on the left and press <b>Check schedule</b>.") + '</div>';
     document.getElementById("verdict").className = "badge none";
-    document.getElementById("verdict").textContent = "아직 검사하지 않았어요";
+    document.getElementById("verdict").textContent = L("아직 검사하지 않았어요", "Not checked yet");
     ["stEmp","stRows","stErr","stWarn"].forEach(function(id){ document.getElementById(id).textContent = "0"; });
     document.getElementById("scope").textContent = "";
     document.getElementById("exportBtn").disabled = true;
@@ -461,8 +502,19 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
   });
   document.getElementById("exportBtn").addEventListener("click", exportCsv);
 
+  // KR/EN 토글 (2026-12-19)
+  var lb0 = document.getElementById("langBtn");
+  if (lb0) lb0.addEventListener("click", function(){ setLang(LANG === "en" ? "ko" : "en"); });
+  (function(){
+    var want = "ko";
+    try { var qp = new URLSearchParams(location.search).get("lang"); want = qp || localStorage.getItem("shiftcheck_lang") || "ko"; } catch (e) {}
+    if (want === "en") setLang("en");
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ if (LANG === "en") applyLang(); });
+  })();
+
   // 테스트·외부 확인용(읽기 전용 API)
   window.ShiftCheck = {
+    getLang: function(){ return LANG; }, setLang: setLang,
     parseCsv: parseCsv, check: check, run: run, normDate: normDate, normShift: normShift,
     restHours: restHours, SAMPLE: SAMPLE, isDemo: function(){ return DEMO; },
     last: function(){ return lastResult; }
@@ -474,12 +526,12 @@ footer{margin-top:22px;color:var(--mut);font-size:12px;text-align:center;line-he
 <!--TB-WAITLIST-->
 <section id="notify" style="max-width:1120px;margin:18px auto 0;padding:0 16px 44px;font-family:inherit">
   <div style="border:1px solid #2e3f66;border-radius:14px;background:#16213e;padding:14px 16px;color:#e8eefc">
-    <h2 style="font-size:15px;margin:0 0 6px;color:#e8eefc">정식판 출시 알림 신청</h2>
-    <p style="font-size:12.5px;color:#9fb0d0;line-height:1.6;margin:0 0 8px"><b style="color:#e8eefc">체험판</b>은 25행·직원 2명 결과까지입니다. <b style="color:#e8eefc">정식판(15,000원 · 1회 결제)</b>은 인원·기간 제한 없이 검사하고 전체 결과와 결과 CSV를 내보냅니다. 정식판은 판매 채널 등록 후 공개됩니다. 이메일을 남겨 주시면 공개 당일에 알려 드립니다. 입력한 이메일만 전송되고, 근무표는 전송되지 않습니다.</p>
+    <h2 style="font-size:15px;margin:0 0 6px;color:#e8eefc" data-i18n="wlTitle">정식판 출시 알림 신청</h2>
+    <p style="font-size:12.5px;color:#9fb0d0;line-height:1.6;margin:0 0 8px" data-i18n="wlText"><b style="color:#e8eefc">체험판</b>은 25행·직원 2명 결과까지입니다. <b style="color:#e8eefc">정식판(15,000원 · 1회 결제)</b>은 인원·기간 제한 없이 검사하고 전체 결과와 결과 CSV를 내보냅니다. 정식판은 판매 채널 등록 후 공개됩니다. 이메일을 남겨 주시면 공개 당일에 알려 드립니다. 입력한 이메일만 전송되고, 근무표는 전송되지 않습니다.</p>
     <form action="https://docs.google.com/forms/d/e/1FAIpQLSfe7_yPEbS0BcstMWW1rj_3cm5A-BcM7YhglV_HrN8o5bDCvA/formResponse" method="POST" target="_blank" rel="noopener" style="display:flex;gap:8px;flex-wrap:wrap">
-      <label for="tbWlEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">알림 받을 이메일</label>
-      <input id="tbWlEmail" type="email" name="entry.1834814202" required placeholder="알림 받을 이메일" autocomplete="email" style="flex:1 1 200px;min-width:0;font:inherit;font-size:14px;padding:9px 10px;border:1px solid #2e3f66;border-radius:9px;background:#0e1a33;color:#e8eefc">
-      <button type="submit" style="font:inherit;font-weight:800;border-radius:10px;border:1px solid #3b82f6;background:#3b82f6;color:#06112b;padding:9px 14px;min-height:44px;cursor:pointer">알림 신청</button>
+      <label for="tbWlEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-i18n="wlLabel">알림 받을 이메일</label>
+      <input id="tbWlEmail" type="email" name="entry.1834814202" required placeholder="알림 받을 이메일" data-i18n-ph="wlPh" autocomplete="email" style="flex:1 1 200px;min-width:0;font:inherit;font-size:14px;padding:9px 10px;border:1px solid #2e3f66;border-radius:9px;background:#0e1a33;color:#e8eefc">
+      <button type="submit" style="font:inherit;font-weight:800;border-radius:10px;border:1px solid #3b82f6;background:#3b82f6;color:#06112b;padding:9px 14px;min-height:44px;cursor:pointer" data-i18n="wlBtn">알림 신청</button>
     </form>
   </div>
 </section>
